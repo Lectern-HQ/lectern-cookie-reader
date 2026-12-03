@@ -63,10 +63,31 @@ pub struct Scan {
 /// [`Error::PermissionNeeded`]. Ask the user, then read it with [`crate::read_cookies`].
 pub fn find_logins(host: &str) -> Result<Scan> {
     let domains = domains_for(host)?;
-    let data_dirs = Browser::all()
-        .map(|browser| Ok((browser, platform::user_data_dir(browser)?)))
-        .collect::<Result<Vec<_>>>()?;
+    let data_dirs = data_dirs(Browser::all(), platform::user_data_dir)?;
     Ok(find_in(&data_dirs, &domains, now_unix()))
+}
+
+/// The data folder of each browser read on this system. A browser the catalog does not
+/// read here (Arc on Windows) is left out; fails only when no browser is read here.
+fn data_dirs(
+    browsers: impl Iterator<Item = Browser>,
+    data_dir: impl Fn(Browser) -> Result<PathBuf>,
+) -> Result<Vec<(Browser, PathBuf)>> {
+    let mut found = Vec::new();
+    let mut unsupported = None;
+    for browser in browsers {
+        match data_dir(browser) {
+            Ok(dir) => found.push((browser, dir)),
+            Err(error @ Error::Unsupported(_)) => {
+                unsupported.get_or_insert(error);
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    match unsupported {
+        Some(error) if found.is_empty() => Err(error),
+        _ => Ok(found),
+    }
 }
 
 /// Lists the profiles in each browser data folder, then checks them.
@@ -280,6 +301,27 @@ mod tests {
             &result.skipped[0].error,
             Error::PermissionNeeded(path) if *path == safari_dir
         ));
+    }
+
+    #[test]
+    fn browsers_not_read_on_this_system_are_left_out() {
+        let dirs = data_dirs([browser("arc"), browser("chrome")].into_iter(), |b| {
+            if b == browser("arc") {
+                Err(Error::Unsupported("Arc on Windows".into()))
+            } else {
+                Ok(PathBuf::from("chrome"))
+            }
+        })
+        .unwrap();
+        assert_eq!(dirs, [(browser("chrome"), PathBuf::from("chrome"))]);
+    }
+
+    #[test]
+    fn a_system_where_no_browser_is_read_is_unsupported() {
+        let result = data_dirs([browser("arc"), browser("dia")].into_iter(), |b| {
+            Err(Error::Unsupported(b.name().into()))
+        });
+        assert!(matches!(result, Err(Error::Unsupported(_))));
     }
 
     #[test]
