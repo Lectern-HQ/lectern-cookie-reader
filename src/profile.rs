@@ -168,14 +168,16 @@ mod tests {
     }
 
     #[test]
-    fn opera_has_one_profile_in_its_data_folder() {
+    fn opera_and_opera_gx_have_one_profile_in_their_data_folder() {
         let data = PrivateDir::new().unwrap();
         std::fs::write(data.path().join("Cookies"), "").unwrap();
-        let profiles = profiles_in(browser("opera"), data.path()).unwrap();
-        assert_eq!(names(&profiles), ["Default"]);
-        assert_eq!(profiles[0].path, data.path());
-        let profile = default_profile(browser("opera"), data.path()).unwrap();
-        assert_eq!(profile.path, data.path());
+        for id in ["opera", "operagx"] {
+            let profiles = profiles_in(browser(id), data.path()).unwrap();
+            assert_eq!(names(&profiles), ["Default"], "{id}");
+            assert_eq!(profiles[0].path, data.path(), "{id}");
+            let profile = default_profile(browser(id), data.path()).unwrap();
+            assert_eq!(profile.path, data.path(), "{id}");
+        }
     }
 
     #[test]
@@ -239,6 +241,8 @@ mod tests {
     fn opera_uses_its_data_folder_as_the_profile() {
         let profile = browser("opera").default_profile().unwrap();
         assert!(profile.path.ends_with("com.operasoftware.Opera"));
+        let profile = browser("operagx").default_profile().unwrap();
+        assert!(profile.path.ends_with("com.operasoftware.OperaGX"));
     }
 
     #[cfg(windows)]

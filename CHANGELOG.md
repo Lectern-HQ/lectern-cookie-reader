@@ -4,6 +4,11 @@ All notable changes to this library. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+- Opera GX (`operagx` in the catalog) on macOS and Windows. Like Opera, it keeps its cookies in the data folder itself (`com.operasoftware.OperaGX` on macOS, `%APPDATA%\Opera Software\Opera GX Stable` on Windows), and on macOS it uses Opera's Keychain item ("Opera Safe Storage").
+- Dia on Windows: its data folder in its MSIX package, `%LOCALAPPDATA%\Packages\TheBrowserCompany.Dia_ttt1ap7aakyb4\LocalCache\Local\Dia\User Data`, as Dia 1.8 shows it on a real Windows 11 PC.
+- Arc on Windows: its data folder in its MSIX package, `%LOCALAPPDATA%\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data`.
+
 ## [0.5.1] - 2026-10-29
 
 ### Changed

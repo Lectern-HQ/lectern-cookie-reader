@@ -78,4 +78,15 @@ mod tests {
         assert_eq!(keychain_service(name), "Dia Safe Storage");
         assert_eq!(name, "Dia");
     }
+
+    #[test]
+    fn opera_gx_uses_operas_keychain_item() {
+        let name = |id| {
+            macos(crate::browser::tests::browser(id))
+                .unwrap()
+                .keychain_name
+        };
+        assert_eq!(name("operagx"), Some("Opera"));
+        assert_eq!(name("operagx"), name("opera"));
+    }
 }
