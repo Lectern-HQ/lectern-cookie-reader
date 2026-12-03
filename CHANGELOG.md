@@ -4,10 +4,15 @@ All notable changes to this library. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-03
+
 ### Added
 - Opera GX (`operagx` in the catalog) on macOS and Windows. Like Opera, it keeps its cookies in the data folder itself (`com.operasoftware.OperaGX` on macOS, `%APPDATA%\Opera Software\Opera GX Stable` on Windows), and on macOS it uses Opera's Keychain item ("Opera Safe Storage").
 - Dia on Windows: its data folder in its MSIX package, `%LOCALAPPDATA%\Packages\TheBrowserCompany.Dia_ttt1ap7aakyb4\LocalCache\Local\Dia\User Data`, as Dia 1.8 shows it on a real Windows 11 PC.
 - Arc on Windows: its data folder in its MSIX package, `%LOCALAPPDATA%\Packages\TheBrowserCompany.Arc_ttt1ap7aakyb4\LocalCache\Local\Arc\User Data`.
+
+### Fixed
+- `find_logins` leaves out the browsers the catalog does not read on this system (Safari on Windows) instead of failing at the first one. It still fails with `Error::Unsupported` when no browser is read on the system at all.
 
 ## [0.5.1] - 2026-10-29
 
@@ -74,7 +79,8 @@ All notable changes to this library. The format follows [Keep a Changelog](https
 - Errors that never contain a cookie value; a denied Keychain dialog is its own error.
 - Dia on macOS.
 
-[Unreleased]: https://github.com/Lectern-HQ/lectern-cookie-reader/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/Lectern-HQ/lectern-cookie-reader/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/Lectern-HQ/lectern-cookie-reader/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/Lectern-HQ/lectern-cookie-reader/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Lectern-HQ/lectern-cookie-reader/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Lectern-HQ/lectern-cookie-reader/compare/v0.3.0...v0.4.0
