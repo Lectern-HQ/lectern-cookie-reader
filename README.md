@@ -109,7 +109,7 @@ Every error says what failed, never a cookie value. The ones an app usually hand
 
 | Browser | macOS | Windows |
 | --- | --- | --- |
-| Dia | Tested | Not available |
+| Dia | Tested | In the library (its MSIX package folder under `%LOCALAPPDATA%\Packages`, checked on a real PC), reading not tested yet |
 | Google Chrome | Tested; needs Full Disk Access on macOS 27 | In the library, not tested yet ([#20](https://github.com/Lectern-HQ/lectern-cookie-reader/issues/20)); cookies with app-bound encryption are reported, not read |
 | Brave, Chromium, Microsoft Edge, Opera, Vivaldi | In the catalog, not tested yet ([#54](https://github.com/Lectern-HQ/lectern-cookie-reader/issues/54)) | In the library, not tested yet ([#20](https://github.com/Lectern-HQ/lectern-cookie-reader/issues/20)); Chrome and Edge cookies with app-bound encryption are reported, not read |
 | Opera GX | In the catalog, not tested yet | In the library, not tested yet |

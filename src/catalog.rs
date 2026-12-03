@@ -95,7 +95,12 @@ pub(crate) const BROWSERS: &[Spec] = &[
             app_name: "Dia.app",
             protected: false,
         }),
-        windows: None,
+        // Read from chrome://version on a real Windows 11 PC (Dia 1.8). Same package
+        // family suffix as Arc, with the same shortcut.
+        windows: Some(Windows {
+            base: AppData::Local,
+            data_dir: "Packages\\TheBrowserCompany.Dia_ttt1ap7aakyb4\\LocalCache\\Local\\Dia\\User Data",
+        }),
     },
     Spec {
         id: "edge",
@@ -342,10 +347,8 @@ mod tests {
                 assert_eq!(w.base, AppData::Roaming, "{id}");
             }
         }
-        for id in ["dia", "safari"] {
-            let spec = BROWSERS.iter().find(|s| s.id == id).unwrap();
-            assert!(spec.windows.is_none(), "{id}");
-        }
+        let safari = BROWSERS.iter().find(|s| s.id == "safari").unwrap();
+        assert!(safari.windows.is_none());
     }
 
     #[test]
