@@ -86,8 +86,32 @@ mod tests {
     }
 
     #[test]
+    fn opera_gx_is_under_roaming_app_data() {
+        let dir = user_data_dir(browser("operagx")).unwrap();
+        let roaming = PathBuf::from(std::env::var_os("APPDATA").unwrap());
+        assert_eq!(dir, roaming.join("Opera Software").join("Opera GX Stable"));
+    }
+
+    #[test]
+    fn arc_is_in_its_msix_package_folder() {
+        let dir = user_data_dir(browser("arc")).unwrap();
+        let local = PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap());
+        let package = local
+            .join("Packages")
+            .join("TheBrowserCompany.Arc_ttt1ap7aakyb4");
+        assert_eq!(
+            dir,
+            package
+                .join("LocalCache")
+                .join("Local")
+                .join("Arc")
+                .join("User Data")
+        );
+    }
+
+    #[test]
     fn browsers_that_are_not_read_on_windows_are_unsupported() {
-        for id in ["arc", "dia", "safari"] {
+        for id in ["dia", "safari"] {
             assert!(
                 matches!(user_data_dir(browser(id)), Err(Error::Unsupported(_))),
                 "{id}"

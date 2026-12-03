@@ -7,7 +7,11 @@
 //! which macOS protects.
 //!
 //! Chromium folders on Windows follow yt-dlp's table as well; the Firefox family's are the
-//! `profiles.ini` folders under `%APPDATA%`. Arc, Dia and Safari are not read on Windows.
+//! `profiles.ini` folders under `%APPDATA%`. Dia and Safari are not read on Windows.
+//!
+//! Opera GX follows browser_cookie3, rookie and HackBrowserData: it shares Opera's Keychain
+//! item on macOS. Arc on Windows is an MSIX package; its package family name is the one in
+//! its winget manifest, and the folder inside it the one Firefox's Chrome importer uses.
 //! Only Dia has been tested on a real Mac so far (issues #54, #6).
 
 use crate::browser::{AppData, Engine, MacOs, ProfileLayout, Spec, Windows};
@@ -25,7 +29,12 @@ pub(crate) const BROWSERS: &[Spec] = &[
             app_name: "Arc.app",
             protected: false,
         }),
-        windows: None,
+        // shortcut: the package family suffix is a hash of Arc's signing publisher, fixed
+        // unless The Browser Company changes it; match `TheBrowserCompany.Arc_*` then.
+        windows: Some(Windows {
+            base: AppData::Local,
+            data_dir: "Packages\\TheBrowserCompany.Arc_ttt1ap7aakyb4\\LocalCache\\Local\\Arc\\User Data",
+        }),
     },
     Spec {
         id: "brave",
@@ -169,6 +178,22 @@ pub(crate) const BROWSERS: &[Spec] = &[
         }),
     },
     Spec {
+        id: "operagx",
+        name: "Opera GX",
+        engine: Engine::Chromium,
+        layout: ProfileLayout::Single,
+        macos: Some(MacOs {
+            data_dir: "Library/Application Support/com.operasoftware.OperaGX",
+            keychain_name: Some("Opera"),
+            app_name: "Opera GX.app",
+            protected: false,
+        }),
+        windows: Some(Windows {
+            base: AppData::Roaming,
+            data_dir: "Opera Software\\Opera GX Stable",
+        }),
+    },
+    Spec {
         id: "safari",
         name: "Safari",
         engine: Engine::Safari,
@@ -252,11 +277,13 @@ mod tests {
         };
         assert!(unique(|m| m.data_dir));
         assert!(unique(|m| m.app_name));
+        // Opera GX stores its key in Opera's Keychain item; every other name is unique.
         let keychain: Vec<&str> = mac.iter().filter_map(|m| m.keychain_name).collect();
         assert_eq!(
             keychain.iter().collect::<HashSet<_>>().len(),
-            keychain.len()
+            keychain.len() - 1
         );
+        assert_eq!(keychain.iter().filter(|n| **n == "Opera").count(), 2);
     }
 
     #[test]
@@ -315,7 +342,7 @@ mod tests {
                 assert_eq!(w.base, AppData::Roaming, "{id}");
             }
         }
-        for id in ["arc", "dia", "safari"] {
+        for id in ["dia", "safari"] {
             let spec = BROWSERS.iter().find(|s| s.id == id).unwrap();
             assert!(spec.windows.is_none(), "{id}");
         }
